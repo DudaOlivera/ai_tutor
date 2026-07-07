@@ -1,0 +1,36 @@
+# Credenciais e ambiente
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# IDEs
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# WhatsApp session (antigo serviço Node.js - deprecated)
+whatsapp-service/
+
+# Docker volumes
+mongo_data/
+postgres_data/
+evolution_data/
