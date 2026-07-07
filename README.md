@@ -184,3 +184,4 @@ curl -X POST http://localhost:8080/message/sendText/tutor-ia \
 ## Licença
 
 Projeto educacional — use e adapte livremente.
+# ai_tutor
