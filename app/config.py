@@ -54,6 +54,12 @@ class Settings:
     # Modo de teste: não envia WhatsApp real, só loga
     whatsapp_mock: bool = os.getenv("WHATSAPP_MOCK", "false").lower() == "true"
 
+    # Números autorizados a usar o bot (vazio = aceita todos)
+    # Formato: "5511999999999,5521888888888" (separados por vírgula)
+    allowed_numbers: list[str] = [
+        n.strip() for n in os.getenv("ALLOWED_NUMBERS", "").split(",") if n.strip()
+    ]
+
 
 @lru_cache
 def get_settings() -> Settings:

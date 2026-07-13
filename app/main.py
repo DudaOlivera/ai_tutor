@@ -16,10 +16,17 @@ from app.queue import enqueue_message, get_redis_connection
 from app.worker import process_incoming_message
 
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger(__name__)
+
+# Silencia logs verbosos de libs externas
+logging.getLogger("pymongo").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("groq").setLevel(logging.WARNING)
+logging.getLogger("google_genai").setLevel(logging.WARNING)
 
 
 @asynccontextmanager
@@ -183,8 +190,7 @@ async def whatsapp_webhook(request: Request, event_type: str = None):
     except Exception:
         raise HTTPException(status_code=400, detail="JSON inválido")
 
-    logger.debug("Webhook payload completo: %s", payload)
-    logger.info("Webhook recebido: event=%s path_event=%s", payload.get("event", "unknown"), event_type)
+    logger.info("Webhook recebido: event=%s", payload.get("event", "unknown"))
 
     msg = parse_evolution_webhook(payload) or parse_simple_webhook(payload)
     if not msg:

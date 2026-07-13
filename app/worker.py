@@ -5,6 +5,17 @@ Ou via docker-compose service 'worker'.
 """
 import logging
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logging.getLogger("pymongo").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("groq").setLevel(logging.WARNING)
+logging.getLogger("google_genai").setLevel(logging.WARNING)
+
+from app.config import get_settings
 from app.database import ensure_indexes
 from app.prompts.tutor_prompt import GUARDRAIL_REFUSAL, OUT_OF_DOMAIN_MESSAGE
 from app.services.classifier_service import classify_message
@@ -18,10 +29,6 @@ from app.services.memory_service import (
 )
 from app.services.whatsapp_service import WhatsAppService
 
-logging.basicConfig(
-    level=logging.DEBUG,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
 logger = logging.getLogger(__name__)
 
 
@@ -43,6 +50,12 @@ def process_incoming_message(
         return {"status": "ignored", "reason": "empty_message"}
 
     phone = "".join(c for c in phone if c.isdigit())
+
+    # Filtro: só responde números autorizados (se configurado)
+    settings = get_settings()
+    if settings.allowed_numbers and phone not in settings.allowed_numbers:
+        logger.info("Número %s não autorizado, ignorando.", phone)
+        return {"status": "ignored", "reason": "not_allowed"}
     logger.info("Processando mensagem de %s", phone)
 
     ensure_user(phone, name)
